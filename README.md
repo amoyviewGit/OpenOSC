@@ -20,6 +20,15 @@
 
 Open-source firmware for the **ZT703S** and **ZT706S** handheld oscilloscope multimeters.
 
+> [!WARNING]
+> **OpenOSC is in active development.** This [#646](https://github.com/bve/OpenOSC/issues/646) test branch is based on v0.24.7. I tested it on a computer only.
+>
+> **Low battery no longer triggers a software shutdown.** After three consecutive two-second averages below 3.40 V, the instrument shows **Low battery** once and keeps the battery indicator in its alert color. The power key and idle timer still work.
+>
+> Readings can be wrong at low voltage. One [ZT703S test](https://github.com/bve/OpenOSC/issues/646#issuecomment-7868066505) showed 10.8 V for a 12.4 V source. Use a protected battery, monitor its voltage and switch off manually before reaching the cell manufacturer's discharge limit. A sudden power loss can discard unsaved data.
+
+For the English application on a stock ZT703S, run `pio run -e firmware` in this branch. Install `.pio/build/firmware/OpenOSC-Firmware-ZT703S.OSC` through OpenOSC Recovery. Look for **#646** in **Settings → Device → About**. Install the [standard firmware](https://github.com/bve/OpenOSC/releases/tag/v0.24.7) to restore automatic low-battery shutdown.
+
 [**Install OpenOSC**](https://github.com/bve/OpenOSC/wiki/Installation) · [Stable release](https://github.com/bve/OpenOSC/releases/latest) · [Pre-releases](https://github.com/bve/OpenOSC/releases) · [User guide](https://github.com/bve/OpenOSC/wiki) · [Discussions](https://github.com/bve/OpenOSC/discussions)
 
 <a name="screenshots"></a>

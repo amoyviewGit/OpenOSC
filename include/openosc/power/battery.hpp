@@ -14,7 +14,7 @@ struct BatteryState {
 // PC4 through the factory's divider scale: an estimate, not a calibrated reading. Levels are for a
 // 1S Li-ion cell under the instrument's own load. Two separate paths from each 2 s window average:
 // - bars, volts and percent follow a slow filter (about 8 s), the bars with HysteresisMv;
-// - the low verdict (LowBatteryPolicy's input) takes LowWindows consecutive raw windows under LowMv, also
+// - the low verdict takes LowWindows consecutive raw windows under LowMv, also
 //   with PC9 high (it can stick high on battery, GitHub #23), and clears after LowWindows consecutive ones at
 //   LowMv + HysteresisMv or more. With PC9 high, charging clears it at once and a window under NoCellMv (no
 //   cell on PC4) is skipped: it keeps a verdict made and ends the runs toward one. A start-up sag of one
@@ -22,7 +22,7 @@ struct BatteryState {
 // The instrument's display trim (Settings > Device > Power, GitHub #107) corrects the filtered value
 // for bars, volts and percent: shown = factory * (1000 + gain) / 1000 + offset. Set it against an
 // external meter to account for the PC4 divider and power path. The low verdict stays on the factory
-// scale: no trim moves the automatic shutdown.
+// scale so the display trim cannot move the warning threshold.
 class BatteryGauge {
 public:
     static constexpr uint16_t BarMv[4] = {3520, 3660, 3810, 3960}; // At or above: 2, 3, 4, 5 bars (20/40/60/80 %).
@@ -57,7 +57,7 @@ public:
         if (stable_==11) {
             known_=true;
             if (state_.external!=external) { sum_=0; averaged_=0; lowRun_=clearRun_=0; } // A new power path: a fresh verdict.
-            // A plug-in ends a countdown at once; with PC9 stuck high it shows only as charging.
+            // Clear the warning on connection or when charging starts with PC9 stuck high.
             if (external && (!state_.external || !chargeStatusHigh)) { lowRun_=clearRun_=0; low_=state_.low=false; }
             state_.external=external; state_.full=external && chargeStatusHigh;
             if (!state_.measured) { lowRun_=clearRun_=0; low_=false; }
@@ -137,21 +137,16 @@ private:
     bool low_=false,known_=false;
 };
 
-class LowBatteryPolicy {
+// The gauge debounces both transitions. Notify once per low-battery episode (#646).
+class LowBatteryWarning {
 public:
-    struct State { bool warning=false,powerOff=false; };
-    State poll(const BatteryState &battery,uint32_t now) {
-        if (!battery.valid || !battery.low) { active_=false; return {}; }
-        if (!active_) { active_=true; began_=retryAt_=now; warned_=offSent_=false; }
-        State result;
-        if (!warned_ && uint32_t(now-began_)>=40000) { result.warning=true; warned_=true; }
-        if (uint32_t(now-began_)>=60000 && (!offSent_ || uint32_t(now-retryAt_)>=5000)) {
-            result.powerOff=true; offSent_=true; retryAt_=now;
-        }
-        return result;
+    bool poll(const BatteryState &battery) {
+        const bool low = battery.valid && battery.low;
+        const bool notify = low && !active_;
+        active_ = low;
+        return notify;
     }
 private:
-    uint32_t began_=0,retryAt_=0;
-    bool active_=false,warned_=false,offSent_=false;
+    bool active_ = false;
 };
 } // namespace openosc::power

@@ -1189,7 +1189,7 @@ enum class TextId : uint16_t {
     MsgLoad,
     MsgLoadingImage,
     MsgLogsDirectoryReadFailed,
-    MsgLowBatteryPowerOffIn20Seconds,
+    MsgLowBattery,
     MsgMain,
     MsgMaximumZoom,
     MsgMeasureInterleaveOffset,

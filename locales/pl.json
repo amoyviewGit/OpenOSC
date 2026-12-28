@@ -363,7 +363,7 @@
         "gain_span_codes_under": "kody: {codes} (poniżej 40)",
         "gain_span_codes_over": "kody: {codes} (powyżej 110)",
         "trend_average_at_overload": "{time}  śr. {value}  OL",
-        "msg_low_battery_power_off_in_20_seconds": "Słaba bateria: wyłączenie za 20 sekund",
+        "msg_low_battery": "Słaba bateria",
         "msg_idle_power_off_in_20_seconds": "Bezczynność: wyłączenie za 20 sekund",
         "msg_screenshot_usb_screen_transfer_in_progress": "Zrzut ekranu: trwa transfer ekranu USB",
         "msg_screenshot_acquisition_busy": "Zrzut ekranu: akwizycja zajęta",

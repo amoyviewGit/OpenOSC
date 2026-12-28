@@ -4,7 +4,7 @@
 
 namespace openosc {
 // The theme/plot and settings files waiting to be written. A NOR save stalls the main loop for up to
-// ~0.7 s, so nothing is written while running: ShutdownSequence (power key, low battery, auto off)
+// ~0.7 s, so nothing is written while running: ShutdownSequence (power key, auto off)
 // and the Recovery handoff save once (flush*). A crash or reset loses changes since the last power-off.
 class PendingSaves {
 public:

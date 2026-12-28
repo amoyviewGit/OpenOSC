@@ -10,7 +10,7 @@ namespace openosc::ui {
 void SettingsView::information(const SettingsMenu &menu, const DeviceInfo &info) {
     breadcrumb(menu);
     if (menu.page() == SettingsPage::About) {
-        text("OpenOSC " OPENOSC_VERSION, 12, 54, 280, 14);
+        text("OpenOSC " OPENOSC_VERSION " (#646)", 12, 54, 280, 14);
         text(board::Current::AboutText, 12, 82, 280, 14);
         text("LVGL 9.6.0", 12, 110);
         return;

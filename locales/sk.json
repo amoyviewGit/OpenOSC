@@ -385,7 +385,7 @@
         "trend_average_at_overload": {
             "full": "{time}  priem. {value}  OL"
         },
-        "msg_low_battery_power_off_in_20_seconds": "Nízky stav batérie: vypnutie za 20 sekúnd",
+        "msg_low_battery": "Nízky stav batérie",
         "msg_idle_power_off_in_20_seconds": "Vypnutie v režime nečinnosti za 20 sekúnd",
         "msg_screenshot_usb_screen_transfer_in_progress": "Snímka obrazovky: Prebieha prenos obrazovky cez USB",
         "msg_screenshot_acquisition_busy": "Snímka obrazovky: zber dát je zaneprázdnený",

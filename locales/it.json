@@ -321,7 +321,7 @@
         "gain_span_codes_under": "{codes} codici (sotto 40)",
         "gain_span_codes_over": "{codes} codici (sopra 110)",
         "trend_average_at_overload": "{time}  med {value}  OL",
-        "msg_low_battery_power_off_in_20_seconds": "Batteria scarica: spegnimento tra 20 secondi",
+        "msg_low_battery": "Batteria scarica",
         "msg_idle_power_off_in_20_seconds": "Spegnimento per inattività tra 20 secondi",
         "msg_screenshot_usb_screen_transfer_in_progress": "Screenshot: trasferimento schermo USB in corso",
         "msg_screenshot_acquisition_busy": "Screenshot: acquisizione occupata",

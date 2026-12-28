@@ -440,7 +440,7 @@ On the step returning `OSC_DONE`, call `osc_act(OSC_ACTION_LOG | OSC_ACTION_HOLD
 The instrument honours requests only while the user has armed this view (`OSC_CONTEXT_ARMED`).
 A request can be skipped while storage is busy or the record has changed. The view allows up to 20
 captures at least five seconds apart and 2,000 log entries at least one second apart. While this view
-is armed, the idle timer cannot switch the instrument off. Low battery protection remains active.
+is armed, the idle timer cannot switch the instrument off. In the #646 test build, the instrument warns about a low battery and keeps running.
 The firmware writes a CSV in `/openosc/LOGS`, up to 256 KiB per boot. No filenames come from the module.
 
 ### Scope, digit atlas and generator steps

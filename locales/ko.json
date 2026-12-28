@@ -302,7 +302,7 @@
     "gain_span_codes_under": "{codes} 코드 (40 미만)",
     "gain_span_codes_over": "{codes} 코드 (110 초과)",
     "trend_average_at_overload": {"full": "{time}  평균 {value}  OL"},
-    "msg_low_battery_power_off_in_20_seconds": "배터리 부족: 20초 후 전원 꺼짐",
+    "msg_low_battery": "배터리 부족",
     "msg_idle_power_off_in_20_seconds": "대기: 20초 후 전원 꺼짐",
     "msg_screenshot_usb_screen_transfer_in_progress": "스크린샷: USB 화면 전송 중",
     "msg_screenshot_acquisition_busy": "스크린샷: 수집 사용 중",

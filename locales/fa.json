@@ -3139,10 +3139,7 @@
         "msg_logs_directory_read_failed": {
             "full": "خواندن پوشه LOGS ناموفق بود"
         },
-        "msg_low_battery_power_off_in_20_seconds": {
-            "full": "باتری کم است؛ خاموش شدن در 20 ثانیه",
-            "short": "باتری کم؛ خاموشی 20 ثانیه دیگر"
-        },
+        "msg_low_battery": "باتری کم است",
         "msg_main": {
             "full": "اصلی"
         },

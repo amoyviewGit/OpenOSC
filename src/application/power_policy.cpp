@@ -45,11 +45,8 @@ uint32_t ApplicationController::servicePower(uint32_t keys,uint32_t now,bool mea
     if (keys) idle_.activity(now);
     if (shutdown_!=Shutdown::None) return taken;
     if (measured) idle_.measured(now); // The backlight and the idle power-off restart; no key is taken.
-    const auto low=lowBattery_.poll(battery_.state(),now);
-    if (low.warning && uiReady_) view_.notify(Tooltip::Critical, tr(TextId::MsgLowBatteryPowerOffIn20Seconds),now);
-    if (low.powerOff) {
-        confirmAction_=ShutdownAction::PowerOff; requestShutdown(now); return taken;
-    }
+    if (uiReady_ && lowBattery_.poll(battery_.state()))
+        view_.notify(Tooltip::Critical, tr(TextId::MsgLowBattery), now);
     // Work in progress keeps the instrument on: a configured USB host, Remote, GEN output, Serial DMM,
     // recordings, AUTO, calibrations, screenshots and image files. External power (PC9,
     // BatteryState::external) does not keep it on. PC9 is not proven VBUS: on a ZT703S it stayed HIGH on

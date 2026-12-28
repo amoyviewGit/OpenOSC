@@ -7,7 +7,7 @@
 #include <unity.h>
 
 using openosc::power::BatteryGauge;
-using openosc::power::LowBatteryPolicy;
+using openosc::power::LowBatteryWarning;
 
 namespace {
 // The ADC code whose window average converts to `mv` on the factory scale (5000 mV per 4166 codes).
@@ -59,7 +59,7 @@ void test_low_under_cutoff() {
     TEST_ASSERT_TRUE(gauge.state().low);
 }
 
-// PC9 stuck high on battery (GitHub #23, PC11 high as when full): the cell still runs down to a power-off.
+// PC9 stuck high on battery (GitHub #23, PC11 high as when full): a low cell still triggers the warning.
 void test_low_with_pc9_high() {
     BatteryGauge gauge;
     for (int i = 0; i < 11; ++i) gauge.digital(true, true);
@@ -67,10 +67,9 @@ void test_low_with_pc9_high() {
     TEST_ASSERT_FALSE(gauge.state().low);
     feed(gauge, 3380, BatteryGauge::LowWindows);
     TEST_ASSERT_TRUE(gauge.state().low);
-    LowBatteryPolicy policy;
-    TEST_ASSERT_FALSE(policy.poll(gauge.state(), 1000).powerOff);
-    TEST_ASSERT_TRUE(policy.poll(gauge.state(), 41000).warning);
-    TEST_ASSERT_TRUE(policy.poll(gauge.state(), 61000).powerOff);
+    LowBatteryWarning warning;
+    TEST_ASSERT_TRUE(warning.poll(gauge.state()));
+    TEST_ASSERT_FALSE(warning.poll(gauge.state()));
     feed(gauge, 3450, BatteryGauge::LowWindows);
     TEST_ASSERT_FALSE(gauge.state().low);
 }
@@ -87,7 +86,7 @@ void test_pc9_edge_restarts_verdict() {
     TEST_ASSERT_TRUE(gauge.state().low);
 }
 
-// Charging (PC9 high, PC11 low): a flat cell on precharge is never low, and a plug-in ends a countdown.
+// Charging (PC9 high, PC11 low): a flat cell on precharge is never low, and connecting the charger clears the low flag.
 void test_charging_never_low() {
     auto gauge = onBattery();
     feed(gauge, 3600, 2);
@@ -124,7 +123,7 @@ void test_no_cell_reading_skipped() {
     TEST_ASSERT_TRUE(gauge.state().low);
 }
 
-// PC9 stuck high: a charger shows only on the charge status pin, and still ends a countdown at once.
+// PC9 stuck high: the charge status pin alone clears the warning.
 void test_charger_with_pc9_stuck_clears_at_once() {
     BatteryGauge gauge;
     for (int i = 0; i < 11; ++i) gauge.digital(true, true);
@@ -133,8 +132,8 @@ void test_charger_with_pc9_stuck_clears_at_once() {
     TEST_ASSERT_TRUE(gauge.state().low);
     for (int i = 0; i < 11; ++i) gauge.digital(true, false);
     TEST_ASSERT_FALSE(gauge.state().low);
-    LowBatteryPolicy policy;
-    TEST_ASSERT_FALSE(policy.poll(gauge.state(), 61000).powerOff);
+    LowBatteryWarning warning;
+    TEST_ASSERT_FALSE(warning.poll(gauge.state()));
 }
 
 // The factory's 3.40 V or less in ADC codes: 2832 (3398.9 mV) is low, 2833 (3400.1 mV) is not.
@@ -194,23 +193,31 @@ void test_no_cell_window_breaks_runs() {
     TEST_ASSERT_FALSE(gauge.state().low);
 }
 
-// A countdown under way (PC9 stuck high) ends when charging starts: the same policy never powers off.
-void test_charger_cancels_running_countdown() {
-    BatteryGauge gauge;
-    pins(gauge, true, true);
-    feed(gauge, 3600, 2);
+void test_warn_once_until_the_cell_recovers() {
+    auto gauge = onBattery();
+    LowBatteryWarning warning;
+    TEST_ASSERT_FALSE(warning.poll(gauge.state()));
+    feed(gauge, 3380, BatteryGauge::LowWindows - 1);
+    TEST_ASSERT_FALSE(warning.poll(gauge.state()));
+    feed(gauge, 3380, 1);
+    TEST_ASSERT_TRUE(warning.poll(gauge.state()));
+
+    // Two minutes below the threshold, past the former 60-second shutdown.
+    for (unsigned window = 0; window < 60; ++window) {
+        feed(gauge, 3300, 1);
+        TEST_ASSERT_TRUE(gauge.state().low);
+        TEST_ASSERT_FALSE(warning.poll(gauge.state()));
+    }
+
+    feed(gauge, BatteryGauge::LowMv + BatteryGauge::HysteresisMv, BatteryGauge::LowWindows);
+    TEST_ASSERT_FALSE(warning.poll(gauge.state()));
     feed(gauge, 3380, BatteryGauge::LowWindows);
-    LowBatteryPolicy policy;
-    uint32_t now = 0;
-    for (; now < 50000; now += 100) TEST_ASSERT_FALSE(policy.poll(gauge.state(), now).powerOff);
-    for (int i = 0; i < 11; ++i, now += 100) {
-        gauge.digital(true, false);
-        TEST_ASSERT_FALSE(policy.poll(gauge.state(), now).powerOff);
-    }
-    for (; now < 130000; now += 100) {
-        if (now % 2000 == 0) feed(gauge, 3300, 1); // A flat cell on precharge.
-        TEST_ASSERT_FALSE(policy.poll(gauge.state(), now).powerOff);
-    }
+    TEST_ASSERT_TRUE(warning.poll(gauge.state()));
+    pins(gauge, true, false);
+    TEST_ASSERT_FALSE(warning.poll(gauge.state()));
+    pins(gauge, false, false);
+    feed(gauge, 3380, BatteryGauge::LowWindows);
+    TEST_ASSERT_TRUE(warning.poll(gauge.state()));
 }
 
 // The 100 % boundary (TopMv) shows at once in either direction, as 4.20 V does.
@@ -289,7 +296,7 @@ int main() {
     RUN_TEST(test_under_no_cell_judged_on_battery);
     RUN_TEST(test_out_of_range_codes_dropped);
     RUN_TEST(test_no_cell_window_breaks_runs);
-    RUN_TEST(test_charger_cancels_running_countdown);
+    RUN_TEST(test_warn_once_until_the_cell_recovers);
     RUN_TEST(test_top_boundary_shown);
     RUN_TEST(test_full_boundary_shown);
     RUN_TEST(test_trim_shown_at_once);

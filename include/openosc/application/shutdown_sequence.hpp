@@ -14,7 +14,7 @@ namespace openosc {
 // 5. The action, after NoticeMs on screen if anything above failed.
 //
 // Policy on failures:
-// - PowerOff (key hold, low battery, auto off) always ends powered off: a failed save or storage step
+// - PowerOff (key hold, auto off) always ends powered off: a failed save or storage step
 //   is shown, never a reason to stay on.
 // - Recovery always hands off: it is where a broken volume is repaired.
 // - Restart is refused if a save or the storage steps failed (a reset would silently drop the

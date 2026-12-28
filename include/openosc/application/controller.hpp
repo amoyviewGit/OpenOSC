@@ -250,7 +250,7 @@ private:
     void serviceShutdown(uint32_t now);
     // `keys`: down now or changed since the last pass. Returns those whose strokes only woke the screen
     // (IdleSettings::wakeTakes). `measured`: an instrument's own event (measurementActivity) counts as
-    // activity as a key does, takes no key and never acts against a low-battery or other shutdown.
+    // activity as a key does, takes no key and never interrupts a shutdown.
     uint32_t servicePower(uint32_t keys,uint32_t now,bool measured=false);
     // Settings > Files & USB > USB controller (usb_auto.cpp, GitHub #170): applyUsbController puts the
     // chosen mode in force once (boot, reload, Settings); serviceUsbAuto runs Auto's policy each pass.
@@ -270,7 +270,7 @@ private:
 #ifndef OPENOSC_GD32H737
     RailGuard railGuard_;
 #endif
-    power::LowBatteryPolicy lowBattery_;
+    power::LowBatteryWarning lowBattery_;
     bool dimmed_=false;
     bool shutdownBacklightOff_ = false; // A confirmed REL/Power hold, until a shutdown warning needs the display.
     using Shutdown = ShutdownAction;

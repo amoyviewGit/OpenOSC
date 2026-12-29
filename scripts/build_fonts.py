@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,7 +62,31 @@ def download(url, path, digest):
         store(path, response.read(), digest)
 
 
+def source_path(source):
+    """The source's font file in the cache: the downloaded TTF, or the member of a zip archive."""
+    return CACHE / "sources" / f"{source['family']}.ttf"
+
+
+def download_source(source):
+    """The source's font file, downloaded and verified: a TTF, or the member of a zip archive."""
+    path = source_path(source)
+    member = source.get("zip_member")
+    if not member:
+        download(source["source_url"], path, source["sha256"])
+        return path
+    archive = CACHE / "sources" / f"{source['family']}.zip"
+    download(source["source_url"], archive, source["sha256"])
+    with zipfile.ZipFile(archive) as bundle:
+        data = bundle.read(member)
+    verify(data, source["member_sha256"], member)
+    if not path.exists() or path.read_bytes() != data:
+        store(path, data, source["member_sha256"])
+    return path
+
+
 def instance_path(source, instance):
+    if "wght" not in instance:  # A static font: the source itself.
+        return source_path(source)
     name = instance.get("static_font", f"{source['family']}-wght{instance['wght']}-wdth{instance.get('wdth', 100)}.ttf")
     return CACHE / "instances" / name
 
@@ -71,8 +96,7 @@ def prepare(m):
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
     for source in m["fonts"]:
-        variable = CACHE / "sources" / f"{source['family']}-Variable.ttf"
-        download(source["source_url"], variable, source["sha256"])
+        font_file = download_source(source)
         licence = OUTPUT / source["license_file"]
         # Git may check these text files out with CRLF on Windows. Accept either line-ending form.
         license_bytes = licence.read_bytes()
@@ -80,13 +104,17 @@ def prepare(m):
                           hashlib.sha256(license_bytes.replace(b"\r\n", b"\n")).hexdigest())
         if source["license_sha256"] not in license_hashes:
             raise SystemExit(f"Licence hash mismatch: {licence}")
+        with TTFont(font_file) as font:
+            variable = "fvar" in font
         for instance in source["instances"]:
+            if not variable:
+                continue  # A static font: instance_path is the source itself.
             path = instance_path(source, instance)
             if path.exists():
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
             axes = {"wght": instance["wght"]}
-            with TTFont(variable) as font:
+            with TTFont(font_file) as font:
                 if any(a.axisTag == "wdth" for a in font["fvar"].axes):
                     axes["wdth"] = instance.get("wdth", 100)
                 instantiateVariableFont(font, axes, inplace=True).save(path)
@@ -128,6 +156,17 @@ def symbols(codepoints):
     return "".join(chr(c) for c in codepoints)
 
 
+def source_cmap(source, instance):
+    """The characters a source offers: its cmap, limited to the manifest's ranges when it lists them."""
+    from fontTools.ttLib import TTFont
+    cmap = TTFont(instance_path(source, instance)).getBestCmap()
+    ranges = source.get("ranges")
+    if ranges:
+        limits = [tuple(int(v, 0) for v in text.split("-")) for text in ranges]
+        cmap = {c: g for c, g in cmap.items() if any(lo <= c <= hi for lo, hi in limits)}
+    return cmap
+
+
 def plan(m):
     """The characters of each localized face and of each CJK subset. A character no face has goes to
     the first subset of its fallback chain (cjk_fallback) whose source font has it."""
@@ -135,7 +174,7 @@ def plan(m):
     used = [c for c in i18n.characters() if c > 0x7E]
     localized = m["localized"]
     chained = localized.get("cjk_fallback", {})
-    cmaps = {name: TTFont(instance_path(*find(m, name))).getBestCmap() for name in localized["cjk"]}
+    cmaps = {name: source_cmap(*find(m, name)) for name in localized["cjk"]}
     faces, cjk = {}, {name: set() for name in localized["cjk"]}
     static = {name: {int(c, 16) for c in item["codepoints"]} for name, item in localized.get("static", {}).items()}
     for face in localized["faces"]:
@@ -184,7 +223,8 @@ def visible(path):
 
 
 def run(command):
-    subprocess.run([str(c) for c in command], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([c.as_posix() if isinstance(c, Path) else str(c) for c in command], cwd=ROOT, check=True,
+                   stdout=subprocess.DEVNULL)
 
 
 def packed(options, instance):

@@ -125,6 +125,33 @@
       ]
     },
     {
+      "family": "FusionPixel12",
+      "role": "cjk",
+      "note": "A 12 px bitmap font: crisp edges at 12 and 14 px, where Noto Sans SC's antialiasing blurs the strokes. Its ranges keep the Hangul syllables it also carries out of the CJK subsets (Noto Sans KR draws them).",
+      "source_url": "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip",
+      "sha256": "aa6b4da3f80d95af45f41d74b37db0fa3a832d7f428adeb7234b4758d50bbae9",
+      "zip_member": "fusion-pixel-12px-proportional-zh_hans.ttf",
+      "member_sha256": "7e93fedda2c55bb37badb2262aaf43b08e3cb5976a0e3de2d90986ce59fe902e",
+      "license": "SIL OFL 1.1",
+      "license_file": "FusionPixel-OFL.txt",
+      "license_sha256": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
+      "ranges": [
+        "0x3000-0x303F",
+        "0x4E00-0x9FFF",
+        "0xFF00-0xFFEF"
+      ],
+      "instances": [
+        {
+          "name": "cjk_12",
+          "size": 12
+        },
+        {
+          "name": "cjk_14",
+          "size": 12
+        }
+      ]
+    },
+    {
       "family": "NotoSansSC",
       "role": "cjk",
       "source_url": "https://raw.githubusercontent.com/google/fonts/86aced91de05cd4f96a06838124cca45be337b2b/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
@@ -133,16 +160,6 @@
       "license_file": "NotoSansSC-OFL.txt",
       "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
       "instances": [
-        {
-          "name": "cjk_12",
-          "size": 12,
-          "wght": 500
-        },
-        {
-          "name": "cjk_14",
-          "size": 14,
-          "wght": 500
-        },
         {
           "name": "cjk_24",
           "size": 24,

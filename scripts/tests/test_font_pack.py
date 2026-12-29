@@ -190,9 +190,10 @@ class Generated(unittest.TestCase):
 
     def test_rejects_a_font_it_cannot_split(self):
         source = (ROOT / "src/ui/fonts/cjk_12.c").read_text(encoding="utf-8")
+        beyond = re.sub(r"\.bitmap_index = [1-9]\d*,", ".bitmap_index = 999999,", source, count=1)
         for broken in (source.replace("glyph_bitmap[] = {", "glyphs[] = {", 1),
                        source.replace(".glyph_bitmap = glyph_bitmap,", ".glyph_bitmap = NULL,", 1),
-                       source.replace(".bitmap_index = 10,", ".bitmap_index = 999999,", 1)):
+                       beyond):
             with self.assertRaises(font_pack.PackError):
                 font_pack.parse("cjk_12", broken)
 

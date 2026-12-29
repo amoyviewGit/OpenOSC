@@ -32,6 +32,8 @@ class Compression(unittest.TestCase):
     def test_checked_in_faces_follow_the_manifest(self):
         for source in build_fonts.manifest()["fonts"]:
             for instance in source["instances"]:
+                if instance.get("supplement_only"):
+                    continue
                 text = (build_fonts.OUTPUT / f"{instance['name']}.c").read_text(encoding="utf-8")
                 self.assertEqual(".bitmap_format = 1," in text, instance.get("compress", False), instance["name"])
                 self.assertEqual("--no-compress" not in text.split("*/", 1)[0], instance.get("compress", False), instance["name"])

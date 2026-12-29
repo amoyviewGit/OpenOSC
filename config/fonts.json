@@ -11,22 +11,18 @@
       "license_sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
       "instances": [
         {
-          "name": "ui_12",
-          "size": 12,
-          "wght": 500,
-          "wdth": 100
-        },
-        {
           "name": "ui_11c",
           "size": 11,
           "wght": 500,
           "wdth": 85
         },
         {
-          "name": "ui_14",
-          "size": 14,
+          "name": "latin_12",
+          "note": "The supplement of the pixel UI faces: the symbols Fusion Pixel 12 px lacks (U+2212, U+2265, U+02BC).",
+          "size": 12,
           "wght": 500,
-          "wdth": 100
+          "wdth": 100,
+          "supplement_only": true
         },
         {
           "name": "ui_24",
@@ -62,21 +58,6 @@
       "license_file": "NotoSansMono-OFL.txt",
       "license_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
       "instances": [
-        {
-          "name": "mono_12",
-          "line_height": 13,
-          "size": 12,
-          "wght": 400,
-          "wdth": 100,
-          "static_font": "NotoSansMono-Regular.ttf"
-        },
-        {
-          "name": "mono_14",
-          "size": 14,
-          "wght": 400,
-          "wdth": 100,
-          "static_font": "NotoSansMono-Regular.ttf"
-        },
         {
           "name": "mono_24",
           "compress": true,
@@ -125,9 +106,31 @@
       ]
     },
     {
+      "family": "Terminus",
+      "role": "mono",
+      "note": "A 12/14 px bitmap font: crisp digits and hex for the mono faces, where Noto Sans Mono's antialiasing blurs them. Its Latin, Greek and Cyrillic cover the locales; the Arabic punctuation stays with the Arabic subset.",
+      "source_url": "https://files.ax86.net/terminus-ttf/files/4.49.3/terminus-ttf-4.49.3.zip",
+      "sha256": "0ead921d98d99a4590ffe6cd66dc037fc0a2ceea1c735d866ba73fe058257577",
+      "zip_member": "terminus-ttf-4.49.3/TerminusTTF-4.49.3.ttf",
+      "member_sha256": "f668ad7884635e112bcfa2ced6ccb9550128f643bf539cb049bd90bd8afbf4b3",
+      "license": "SIL OFL 1.1",
+      "license_file": "Terminus-OFL.txt",
+      "license_sha256": "bad278e9c6ac3cfcf8230e279be8b339901c6c64cc9c5c19414c047bf55fc02c",
+      "instances": [
+        {
+          "name": "mono_12",
+          "size": 12
+        },
+        {
+          "name": "mono_14",
+          "size": 14
+        }
+      ]
+    },
+    {
       "family": "FusionPixel12",
       "role": "cjk",
-      "note": "A 12 px bitmap font: crisp edges at 12 and 14 px, where Noto Sans SC's antialiasing blurs the strokes. Its ranges keep the Hangul syllables it also carries out of the CJK subsets (Noto Sans KR draws them).",
+      "note": "A 12 px bitmap font: crisp edges at 12 and 14 px, where Noto Sans SC's and IBM Plex Sans's antialiasing blur the strokes. Its ranges keep the Hangul syllables it also carries out of the CJK subsets (Noto Sans KR draws them); the UI faces take the Latin ranges and the symbols the font lacks from the latin_12 supplement.",
       "source_url": "https://github.com/TakWolf/fusion-pixel-font/releases/download/2026.11.10/fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip",
       "sha256": "aa6b4da3f80d95af45f41d74b37db0fa3a832d7f428adeb7234b4758d50bbae9",
       "zip_member": "fusion-pixel-12px-proportional-zh_hans.ttf",
@@ -148,6 +151,22 @@
         {
           "name": "cjk_14",
           "size": 12
+        },
+        {
+          "name": "ui_12",
+          "size": 12,
+          "ranges": [
+            "0x20-0x2FFF"
+          ],
+          "supplement": "latin_12"
+        },
+        {
+          "name": "ui_14",
+          "size": 12,
+          "ranges": [
+            "0x20-0x2FFF"
+          ],
+          "supplement": "latin_12"
         }
       ]
     },

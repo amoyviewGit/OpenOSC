@@ -160,17 +160,25 @@ def source_cmap(source, instance):
     """The characters a source offers: its cmap, limited to the manifest's ranges when it lists them."""
     from fontTools.ttLib import TTFont
     cmap = TTFont(instance_path(source, instance)).getBestCmap()
-    ranges = source.get("ranges")
+    ranges = instance.get("ranges", source.get("ranges"))
     if ranges:
         limits = [tuple(int(v, 0) for v in text.split("-")) for text in ranges]
         cmap = {c: g for c, g in cmap.items() if any(lo <= c <= hi for lo, hi in limits)}
     return cmap
 
 
+def face_cmap(m, source, instance):
+    """The characters a face can draw: its source's, and its supplement's for the symbols the source lacks."""
+    cmap = source_cmap(source, instance)
+    supplement = instance.get("supplement")
+    if supplement:
+        cmap = {**source_cmap(*find(m, supplement)), **cmap}
+    return cmap
+
+
 def plan(m):
     """The characters of each localized face and of each CJK subset. A character no face has goes to
     the first subset of its fallback chain (cjk_fallback) whose source font has it."""
-    from fontTools.ttLib import TTFont
     used = [c for c in i18n.characters() if c > 0x7E]
     localized = m["localized"]
     chained = localized.get("cjk_fallback", {})
@@ -179,8 +187,7 @@ def plan(m):
     static = {name: {int(c, 16) for c in item["codepoints"]} for name, item in localized.get("static", {}).items()}
     for face in localized["faces"]:
         source, instance = find(m, face)
-        with TTFont(instance_path(source, instance)) as font:
-            cmap = font.getBestCmap()
+        cmap = face_cmap(m, source, instance)
         fallback = localized["fallback"][face]
         kept = static.get(fallback, set()) # Drawn by a static font in the chain: not generated here.
         own = sorted((set(c for c in used if c in cmap) | set(map(ord, m["converter"]["default_symbols"]))) - kept)
@@ -266,7 +273,17 @@ def generate(m, everything):
         reference.parent.mkdir(parents=True, exist_ok=True)
         run([*conv, "--size", instance["size"], *options, *font, "-r", settings["default_range"],
              "--symbols", settings["default_symbols"], "--lv-font-name", f"openosc_{face}", "-o", reference.relative_to(ROOT)])
-        run([*conv, "--size", instance["size"], *packed(options, instance), *font, "-r", settings["default_range"], "--symbols", symbols(chars),
+        supplement = instance.get("supplement")
+        if supplement:
+            main = source_cmap(source, instance)
+            own = [c for c in chars if c in main]
+            extra = [c for c in chars if c not in main]
+            groups = [*font, "-r", settings["default_range"], "--symbols", symbols(own)]
+            if extra: # The symbols the source lacks: the supplement draws them.
+                groups += ["--font", instance_path(*find(m, supplement)).relative_to(ROOT), "--symbols", symbols(extra)]
+        else:
+            groups = [*font, "-r", settings["default_range"], "--symbols", symbols(chars)]
+        run([*conv, "--size", instance["size"], *packed(options, instance), *groups,
              "--lv-font-name", f"openosc_{face}", "--lv-fallback", f"openosc_{localized['fallback'][face]}", "-o", out.relative_to(ROOT)])
         # Fixed meter readout boxes use the original mono line heights even when
         # additional unit symbols extend above the ASCII glyphs.
@@ -278,7 +295,7 @@ def generate(m, everything):
         for source in m["fonts"]:
             for instance in source["instances"]:
                 name = instance["name"]
-                if name in faces or name in cjk:
+                if name in faces or name in cjk or instance.get("supplement_only"):
                     continue
                 selection = ["--symbols", instance["symbols"]] if "symbols" in instance else \
                     ["-r", settings["default_range"], "--symbols", settings["default_symbols"]]

@@ -93,6 +93,22 @@ struct MeterText {
         if (!std::strcmp(unit, "degF")) return "°F";
         return std::strlen(unit) <= 4 ? unit : "?";
     }
+    // The selected card's value line: the DC/AC quantities name their kind (VDC, VAC, ADC, AAC, mVDC,
+    // mVAC, mADC, mAAC); the others keep the reading's unit (Ω, kΩ, nF, °C).
+    static const char *cardUnit(dmm::Function function, const char *unit) {
+        using F = dmm::Function;
+        switch (function) {
+        case F::VoltageDc: return "VDC";
+        case F::VoltageAc: return "VAC";
+        case F::CurrentDc: return "ADC";
+        case F::CurrentAc: return "AAC";
+        case F::MillivoltsDc: return "mVDC";
+        case F::MillivoltsAc: return "mVAC";
+        case F::MilliampsDc: return "mADC";
+        case F::MilliampsAc: return "mAAC";
+        default: return unit;
+        }
+    }
     // A scale number (the dial's and the bar's, GitHub #134): `value` counts at `decimals` (at most 6)
     // in the reading's unit, by integer arithmetic: trailing zeros dropped (0.50 -> 0.5, 1.000 -> 1),
     // a whole multiple of 1000 from 10000 up as "k". False and "": it does not fit.

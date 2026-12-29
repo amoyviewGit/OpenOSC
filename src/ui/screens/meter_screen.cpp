@@ -711,10 +711,10 @@ void MeterScreen::update(const dmm::Result &result, bool held, DataStatus status
                                ? ParameterBar::Count : groups[unsigned(group)];
     char value[24];
 #if defined(OPENOSC_LITE)
-    std::snprintf(value, sizeof value, "%s%s", readingUnit, vfc ? " VFC" : "");
+    std::snprintf(value, sizeof value, "%s%s", MeterText::cardUnit(function, readingUnit), vfc ? " VFC" : "");
     cards(function, result.kind == dmm::Kind::DiodeWithBeeper, result.currentInput, focus, value);
 #else
-    std::snprintf(value, sizeof value, "%s%s", (loopScaled || loopOpenScaled) && *loopCurrent ? "mA" : readingUnit, vfc ? " VFC" : "");
+    std::snprintf(value, sizeof value, "%s%s", (loopScaled || loopOpenScaled) && *loopCurrent ? "mA" : MeterText::cardUnit(function, readingUnit), vfc ? " VFC" : "");
     cards(function, result.kind == dmm::Kind::DiodeWithBeeper, result.currentInput || function == dmm::Function::CurrentLoop, focus, value, context.f4);
 #endif
     elements.text(ElementId::Measurements, "");

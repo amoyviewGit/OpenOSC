@@ -97,7 +97,8 @@ if image_kind == "application":
     fonts = generated / "fonts"
     catalog = generated / "i18n"
     try:
-        locales = i18n.build_locales(os.environ, lite=lite)
+        language = env.GetProjectOption("custom_openosc_language", "")
+        locales = i18n.build_locales({"OPENOSC_RELEASE_LANGUAGE": language} if language else os.environ, lite=lite)
         if gd32:
             # The replacement MCU uses 400 MHz for USB/fallback and 600 MHz for the guarded profile.
             for locale in locales:
